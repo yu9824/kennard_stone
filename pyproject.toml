@@ -9,7 +9,7 @@ name = "kennard-stone"
 dynamic = ["version"]
 dependencies = [
     "numpy >= 1.20.0",
-    "scikit-learn < 1.10",
+    "scikit-learn < 1.11",
 ]
 requires-python = ">= 3.10"
 authors = [{ name = "yu9824" }]
