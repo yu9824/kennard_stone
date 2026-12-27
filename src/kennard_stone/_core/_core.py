@@ -408,12 +408,20 @@ class _KennardStone:
 
         X_processed = _preprocess(X_checked, self.scale)
 
+        # A single feature still needs a 1x1 inverse covariance matrix.
+        metric_kwargs = (
+            _metric_kwargs(X_processed, self.metric)
+            if self.metric == "mahalanobis" and X_processed.shape[1] == 1
+            else {}
+        )
+
         # Pre-calculate the distance matrix.
         self.distance_matrix = pairwise_distances(
             X_processed,
             metric=self.metric,
             n_jobs=self.n_jobs,
             device=self.device,
+            **metric_kwargs,
         )
 
         if self.init == "farthest_pair":
@@ -459,7 +467,7 @@ def _metric_kwargs(X: np.ndarray, metric: MetricLike) -> dict[str, Any]:
     samples, which the metric could not estimate from that point alone.
     """
     if metric == "mahalanobis":
-        return {"VI": np.linalg.inv(np.cov(X, rowvar=False))}
+        return {"VI": np.linalg.inv(np.atleast_2d(np.cov(X, rowvar=False)))}
     if metric == "seuclidean":
         return {"V": np.var(X, axis=0, ddof=1)}
     return {}
